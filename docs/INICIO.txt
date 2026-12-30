@@ -1,0 +1,26 @@
+﻿KeyAutomatorStudio 1.0.1 para Windows
+
+1. Elige win-x64 o win-x86 según tu equipo. Extrae el ZIP en una carpeta local.
+2. Comprueba el SHA-256 de KeyAutomatorStudio.exe con Get-FileHash en PowerShell
+   y compáralo con SHA256SUMS.txt. El ejecutable incluye .NET 10 y WPF.
+3. Para usar el modo portable, crea antes de abrir un archivo vacío llamado
+   portable.flag junto al ejecutable. Comprueba que no termine en .txt.
+   Necesitas permisos de escritura en esa carpeta y en la carpeta temporal.
+4. Abre KeyAutomatorStudio.exe con doble clic. Configuración muestra la ruta activa.
+   El modo estándar usa %LOCALAPPDATA%\KeyAutomatorStudio. El portable usa Data
+   junto al ejecutable. Los dos modos tienen bibliotecas independientes.
+5. F15 cada minuto usa Global y envía entradas a la aplicación activa aunque
+   cambies de ventana. Para texto y mouse usa Ventana específica. La lista se
+   carga automáticamente. Puedes filtrar por título o aplicación.
+   Elige una ventana de prueba, pulsa Ejecutar e Iniciar
+   y actívala durante la cuenta regresiva. Ctrl + Shift + F11 detiene la ejecución
+   salvo que hayas cambiado el atajo. El grabador tiene controles propios.
+6. Si activas ocultar al cerrar o minimizar, usa el icono de la bandeja para volver
+   o elige Salir de KeyAutomatorStudio. Sal por completo antes de mover Data,
+   cambiar portable.flag, actualizar, retirar la unidad o hacer una copia.
+
+No grabes contraseñas ni información sensible. Las macros se guardan sin cifrado.
+Revisa los archivos antes de importarlos, ejecutarlos o compartirlos.
+Consulta README.md para conocer los límites, la recuperación y las pruebas.
+Las licencias de terceros se incluyen en licenses.
+

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KeyAutomatorStudio.Core/KeyAutomatorStudio.Core.csproj" />
+    <Project Path="src/KeyAutomatorStudio.Infrastructure/KeyAutomatorStudio.Infrastructure.csproj" />
+    <Project Path="src/KeyAutomatorStudio.UI/KeyAutomatorStudio.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KeyAutomatorStudio.Tests/KeyAutomatorStudio.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,61 @@
+﻿<UserControl x:Class="KeyAutomatorStudio.UI.Views.RecorderView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:KeyAutomatorStudio.UI.Controls">
+ <UserControl.Resources>
+  <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,0,8,7"/></Style>
+  <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Setter Property="Margin" Value="0,0,20,12"/></Style>
+ </UserControl.Resources>
+ <StackPanel>
+  <Border Style="{StaticResource Card}">
+   <StackPanel>
+    <DockPanel>
+     <TextBlock DockPanel.Dock="Right" Text="{Binding Count,StringFormat={}{0} eventos}" Style="{StaticResource MutedText}"/>
+     <TextBlock Text="{Binding Clock}" FontFamily="Consolas" FontSize="30" FontWeight="Bold" Foreground="{DynamicResource Accent}"/>
+    </DockPanel>
+    <TextBlock Text="{Binding Status}" Margin="0,5,0,18" TextWrapping="Wrap"/>
+    <WrapPanel>
+     <Button Content="●   Grabar" Foreground="White" Background="#CB384A" Click="Start" IsEnabled="{Binding Idle}"/>
+     <Button Content="Pausar" Command="{Binding PauseCommand}" IsEnabled="{Binding Recording}"/>
+     <Button Content="Reanudar" Command="{Binding ResumeCommand}" IsEnabled="{Binding Paused}"/>
+     <Button Content="Detener" Command="{Binding StopCommand}" IsEnabled="{Binding Active}"/>
+     <Button Content="Cancelar" Command="{Binding CancelCommand}" IsEnabled="{Binding Active}"/>
+    </WrapPanel>
+   </StackPanel>
+  </Border>
+  <Border Style="{StaticResource Card}" Margin="0,14" IsEnabled="{Binding Idle}">
+   <StackPanel>
+    <TextBlock Text="Ventana de destino" Style="{StaticResource Heading}"/>
+    <WrapPanel Margin="0,14,0,12">
+     <c:WindowPicker DataContext="{Binding WindowPicker}" Width="355" Margin="0,0,16,8"/>
+     <TextBlock Text="Cuenta (s)" Style="{StaticResource MutedText}" Margin="0,0,10,8"/>
+     <ComboBox Width="80" ItemsSource="{Binding Seconds}" SelectedItem="{Binding Countdown}" Margin="0,0,0,8"/>
+    </WrapPanel>
+    <TextBlock Text="Entradas" Style="{StaticResource Heading}" Margin="0,0,0,14"/>
+    <WrapPanel>
+     <CheckBox Content="Teclado" IsChecked="{Binding Keyboard}"/>
+     <CheckBox Content="Botones" IsChecked="{Binding Buttons}"/>
+     <CheckBox Content="Ruedas" IsChecked="{Binding Wheel}"/>
+     <CheckBox Content="Movimiento" IsChecked="{Binding Movement}"/>
+    </WrapPanel>
+    <WrapPanel>
+     <CheckBox Content="Usar Virtual Key" IsChecked="{Binding Logical}" IsEnabled="{Binding Keyboard}" VerticalAlignment="Center"/>
+     <CheckBox Content="Posición absoluta" IsChecked="{Binding Absolute}" IsEnabled="{Binding Movement}" VerticalAlignment="Center"/>
+     <ComboBox Width="204" IsEnabled="{Binding Movement}" ItemsSource="{Binding Levels}" SelectedIndex="{Binding Precision}" Margin="0,0,0,12"/>
+    </WrapPanel>
+    <TextBlock Text="No introduzcas contraseñas ni datos confidenciales. La detección de campos protegidos es parcial. La grabación se pausa al cambiar de ventana." TextWrapping="Wrap" Foreground="{DynamicResource Bad}"/>
+   </StackPanel>
+  </Border>
+  <Border Style="{StaticResource Card}">
+   <StackPanel>
+    <TextBlock Text="Últimos eventos" Style="{StaticResource Heading}"/>
+    <ScrollViewer Height="130" Background="{DynamicResource Well}" Margin="0,12" Padding="12" VerticalScrollBarVisibility="Auto">
+     <ItemsControl ItemsSource="{Binding Preview}" FontFamily="Consolas"/>
+    </ScrollViewer>
+    <WrapPanel IsEnabled="{Binding Idle}">
+     <Button Content="Convertir en macro" Command="{Binding ConvertCommand}" IsEnabled="{Binding Stopped}"/>
+     <Button Content="Abrir en editor" Command="{Binding OpenCommand}" IsEnabled="{Binding HasMacro}" Background="#276BDD" Foreground="White"/>
+     <Button Content="Descartar" Command="{Binding CancelCommand}" IsEnabled="{Binding Stopped}"/>
+    </WrapPanel>
+   </StackPanel>
+  </Border>
+ </StackPanel>
+</UserControl>

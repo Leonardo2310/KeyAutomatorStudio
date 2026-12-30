@@ -1,0 +1,255 @@
+﻿<UserControl x:Class="KeyAutomatorStudio.UI.Views.MacroEditorView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:c="clr-namespace:KeyAutomatorStudio.UI.Controls" x:Name="Root" PreviewKeyDown="Shortcut" Focusable="True">
+ <UserControl.Resources>
+  <Style x:Key="Tool" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Margin" Value="0,0,6,6"/><Setter Property="Padding" Value="10,6"/>
+  </Style>
+  <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource Tool}">
+   <Setter Property="Background" Value="#276BDD"/><Setter Property="Foreground" Value="White"/>
+  </Style>
+  <Style x:Key="Caption" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+   <Setter Property="FontSize" Value="12"/><Setter Property="Margin" Value="0,10,0,5"/>
+  </Style>
+  <Style x:Key="IconTool" TargetType="Button" BasedOn="{StaticResource Tool}">
+   <Setter Property="FontFamily" Value="{StaticResource Symbols}"/>
+  </Style>
+  <DataTemplate x:Key="Catalog">
+   <Button Command="{Binding DataContext.Board.SelectCommand,RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Content="{Binding Name}" ToolTip="{Binding Hint}" Style="{StaticResource Tool}"/>
+  </DataTemplate>
+ </UserControl.Resources>
+ <StackPanel>
+  <StackPanel IsEnabled="{Binding Editor.CanEdit}">
+   <StackPanel DataContext="{Binding Editor}">
+    <WrapPanel Margin="0,0,0,8">
+     <TextBox Text="{Binding Name}" Width="220" FontWeight="SemiBold" ToolTip="Nombre de la macro" Margin="0,0,12,6"/>
+     <Button Content="Guardar" Style="{StaticResource Tool}" Command="{Binding DataContext.SaveCommand,ElementName=Root}"/>
+     <Button Content="＋  Acción" Style="{StaticResource Primary}" Command="{Binding NewActionCommand}"/>
+     <Button Style="{StaticResource IconTool}" Content="&#xE7A7;" ToolTip="Deshacer · Ctrl+Z" Command="{Binding UndoCommand}"  IsEnabled="{Binding CanUndo}"/>
+     <Button Style="{StaticResource IconTool}" Content="&#xE7A6;" ToolTip="Rehacer · Ctrl+Y" Command="{Binding RedoCommand}"  IsEnabled="{Binding CanRedo}"/>
+     <Button Style="{StaticResource IconTool}" Content="&#xE8C8;" ToolTip="Copiar · Ctrl+C" Command="{Binding CopyCommand}" />
+     <Button Style="{StaticResource IconTool}" Content="&#xE77F;" ToolTip="Pegar · Ctrl+V" Command="{Binding PasteCommand}" />
+     <Button Style="{StaticResource IconTool}" Content="&#xE8B1;" ToolTip="Duplicar · Ctrl+D" Command="{Binding DuplicateCommand}" />
+     <Button Style="{StaticResource IconTool}" Content="&#xE74D;" ToolTip="Eliminar · Supr" Command="{Binding DeleteCommand}" />
+     <Button Style="{StaticResource IconTool}" Content="&#xE74A;" ToolTip="Subir" Command="{Binding MoveCommand}" CommandParameter="up"/>
+     <Button Style="{StaticResource IconTool}" Content="&#xE74B;" ToolTip="Bajar" Command="{Binding MoveCommand}" CommandParameter="down"/>
+     <Button Style="{StaticResource Tool}" Content="Marcar todas" Command="{Binding SelectAllCommand}" ToolTip="Las acciones marcadas se editan en grupo al copiar, duplicar o eliminar."/>
+    </WrapPanel>
+    <Grid x:Name="Workspace" SizeChanged="Arrange">
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Border Style="{StaticResource Card}" Padding="16">
+      <StackPanel>
+       <WrapPanel>
+        <TextBlock Text="Secuencia" Style="{StaticResource Heading}" Margin="0,0,14,0"/>
+        <CheckBox IsChecked="{Binding Timeline}" Content="Línea de tiempo" VerticalAlignment="Center"/>
+       </WrapPanel>
+       <TextBlock Text="{Binding Summary}" Style="{StaticResource MutedText}" Margin="0,8,0,14"/>
+       <TextBlock Text="Elige una entrada, ajusta los tiempos y pulsa Aplicar para añadir tu primera acción."
+          Margin="0,0,0,12" TextWrapping="Wrap" Visibility="{Binding Rows.Length,Converter={StaticResource Page},ConverterParameter=0}"/>
+       <StackPanel Visibility="{Binding Timeline,Converter={StaticResource Page},ConverterParameter=False}">
+        <Grid Margin="8,2,8,10" TextElement.FontSize="12" TextElement.Foreground="{DynamicResource Muted}">
+         <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition Width="*"/><ColumnDefinition Width="92"/><ColumnDefinition Width="87"/><ColumnDefinition Width="82"/></Grid.ColumnDefinitions>
+         <TextBlock Grid.Column="1" Text="Acción / pista"/><TextBlock Grid.Column="2" Text="Espera"/>
+         <TextBlock Grid.Column="3" Text="Inicio"/><TextBlock Grid.Column="4" Text="Duración"/>
+        </Grid>
+         <ListBox ItemsSource="{Binding Rows}" MaxHeight="326" Background="Transparent" BorderThickness="0"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling">
+          <ListBox.ItemContainerStyle>
+           <Style TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+             <ContentPresenter/>
+            </ControlTemplate></Setter.Value></Setter>
+           </Style>
+          </ListBox.ItemContainerStyle>
+          <ListBox.ItemTemplate><DataTemplate>
+           <Border Margin="0,0,0,5" CornerRadius="8" Padding="8,9" MouseLeftButtonDown="PickRow" Cursor="Hand" BorderThickness="1">
+            <Border.Style><Style TargetType="Border">
+             <Setter Property="Background" Value="{DynamicResource Field}"/><Setter Property="BorderBrush" Value="Transparent"/>
+             <Style.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Line}"/></Trigger>
+              <DataTrigger Binding="{Binding Current}" Value="True"><Setter Property="Background" Value="{DynamicResource Tint}"/><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></DataTrigger>
+              <DataTrigger Binding="{Binding Playing}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Good}"/></DataTrigger>
+             </Style.Triggers>
+            </Style></Border.Style>
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition Width="*"/><ColumnDefinition Width="92"/><ColumnDefinition Width="87"/><ColumnDefinition Width="82"/></Grid.ColumnDefinitions>
+             <CheckBox IsChecked="{Binding Marked}" VerticalAlignment="Center" ToolTip="Marcar para operaciones en grupo"/>
+             <StackPanel Grid.Column="1" Margin="8,0,5,0">
+              <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Label}"/>
+              <TextBlock FontSize="11" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis"><Run Text="{Binding ActionTitle,Mode=OneWay}"/> · <Run Text="{Binding TrackName,Mode=OneWay}"/></TextBlock>
+             </StackPanel>
+             <TextBlock Grid.Column="2" FontSize="13" Text="{Binding Wait}" TextWrapping="Wrap"/>
+             <TextBlock Grid.Column="3" Text="{Binding Start}" TextWrapping="Wrap" Foreground="{DynamicResource Accent}"/>
+             <TextBlock Grid.Column="4" Text="{Binding Duration}" TextWrapping="Wrap" FontSize="13"/>
+            </Grid>
+           </Border>
+          </DataTemplate></ListBox.ItemTemplate>
+         </ListBox>
+       </StackPanel>
+       <StackPanel Visibility="{Binding Timeline,Converter={StaticResource Visible}}">
+        <WrapPanel Margin="0,0,0,10">
+         <TextBlock Text="Zoom" Style="{StaticResource MutedText}"/>
+         <Slider Minimum="5" Maximum="650" Width="128" Margin="10,0,16,0" VerticalAlignment="Center" Value="{Binding Zoom}"/>
+         <CheckBox IsChecked="{Binding Snap}" Content="Ajustar a 100 ms"/>
+        </WrapPanel>
+        <ScrollViewer MaxHeight="268" MinHeight="165" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="{DynamicResource Well}">
+         <c:MacroTimeline Focusable="True" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+        </ScrollViewer>
+        <TextBlock Text="Arrastra un bloque para moverlo o su borde derecho para cambiar su duración. Ctrl + clic marca varias acciones." TextWrapping="Wrap" FontSize="12" Margin="0,8,0,0" Style="{StaticResource MutedText}"/>
+       </StackPanel>
+       <TextBlock Text="{Binding Validation}" Margin="0,13,0,4" TextWrapping="Wrap" FontWeight="SemiBold">
+        <TextBlock.Style><Style TargetType="TextBlock">
+         <Setter Property="Foreground" Value="{DynamicResource Good}"/>
+         <Style.Triggers><DataTrigger Binding="{Binding Valid}" Value="False"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger></Style.Triggers>
+        </Style></TextBlock.Style>
+       </TextBlock>
+       <TextBlock Text="Pistas" Style="{StaticResource Caption}"/>
+       <WrapPanel>
+        <ComboBox Width="142" ItemsSource="{Binding Tracks}" SelectedIndex="{Binding Track}" Margin="0,0,7,6"/>
+        <TextBox Text="{Binding TrackName,UpdateSourceTrigger=PropertyChanged}" Width="132" Margin="0,0,7,6"/>
+        <Button Style="{StaticResource Tool}" Content="Renombrar" Command="{Binding TrackOperationCommand}" CommandParameter="rename"/>
+        <Button Style="{StaticResource Tool}" Content="+ Pista" Command="{Binding TrackOperationCommand}" CommandParameter="add"/>
+        <Button Style="{StaticResource Tool}" Content="Duplicar pista" Command="{Binding TrackOperationCommand}" CommandParameter="copy"/>
+        <Button Style="{StaticResource Tool}" Content="Eliminar pista" Command="{Binding TrackOperationCommand}" CommandParameter="delete"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+     <Border x:Name="Inspector" Grid.Column="1" Width="312" Margin="14,0,0,0" Style="{StaticResource Card}" Padding="16">
+      <StackPanel>
+       <TextBlock Text="{Binding PropertyTitle}" Style="{StaticResource Heading}"/>
+       <TextBlock Text="Tipo de acción" Style="{StaticResource Caption}"/>
+       <ComboBox ItemsSource="{Binding ActionChoices}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Kind}"/>
+       <StackPanel Visibility="{Binding HasInputs,Converter={StaticResource Visible}}">
+        <TextBlock Text="{Binding InputText}" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" Margin="0,10,0,6" FontWeight="SemiBold"/>
+        <WrapPanel><ComboBox ItemsSource="{Binding IdModes}" SelectedIndex="{Binding Identification}" Width="122" Margin="0,0,6,5"/>
+         <Button Content="Usar selección" Style="{StaticResource Tool}" Command="{Binding UseInputCommand}" CommandParameter="{Binding DataContext.Board,ElementName=Root}"/>
+        </WrapPanel>
+        <WrapPanel>
+         <Button Content="Elegir entrada" Style="{StaticResource Tool}" Click="ShowPicker"/>
+         <Button Content="Limpiar" Style="{StaticResource Tool}" Command="{Binding ClearInputsCommand}"/>
+        </WrapPanel>
+       </StackPanel>
+       <StackPanel Visibility="{Binding Motion,Converter={StaticResource Visible}}">
+        <WrapPanel Margin="0,10"><TextBlock Text="X  "/><TextBox Width="95" Text="{Binding X}"/><TextBlock Text="     Y  "/><TextBox Width="95" Text="{Binding Y}"/></WrapPanel>
+        <CheckBox Content="Coordenadas absolutas" IsChecked="{Binding Absolute}" Visibility="{Binding Kind,Converter={StaticResource Page},ConverterParameter=MouseMove}"/>
+       </StackPanel>
+       <TextBlock Text="Referencia temporal" Style="{StaticResource Caption}"/>
+       <ComboBox ItemsSource="{Binding TimeModes}" SelectedIndex="{Binding TimeMode}"/>
+       <UniformGrid Columns="3">
+        <StackPanel Margin="0,0,6,0"><TextBlock Text="Tiempo" Style="{StaticResource Caption}"/><TextBox Text="{Binding StartText,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+        <StackPanel Margin="0,0,6,0" IsEnabled="{Binding Timed}"><TextBlock Text="Duración" Style="{StaticResource Caption}"/><TextBox Text="{Binding DurationText,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+        <StackPanel><TextBlock Text="Unidad" Style="{StaticResource Caption}"/><ComboBox ItemsSource="{Binding Units}" SelectedIndex="{Binding Unit}"/></StackPanel>
+       </UniformGrid>
+       <CheckBox Margin="0,14" IsChecked="{Binding Ripple}" Content="Desplazar acciones posteriores"/>
+       <WrapPanel>
+        <Button Style="{StaticResource Primary}" Content="Aplicar" Command="{Binding ApplyCommand}" CommandParameter="apply"/>
+        <Button Style="{StaticResource Tool}" Content="Insertar antes" Command="{Binding ApplyCommand}" CommandParameter="insert"/>
+       </WrapPanel>
+       <TextBlock Text="{Binding Notice}" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+       <TextBlock Visibility="{Binding Kind,Converter={StaticResource Page},ConverterParameter=KeyCombination}"
+          Text="Usa una selección por cada tecla de la combinación." Style="{StaticResource MutedText}" TextWrapping="Wrap" FontSize="12"/>
+      </StackPanel>
+     </Border>
+    </Grid>
+   </StackPanel>
+   <Border Style="{StaticResource Card}" Padding="16,8" Margin="0,14,0,0">
+    <Expander x:Name="Picker" Header="Selector de entradas   ·   Teclado, mouse y captura física">
+     <StackPanel>
+      <WrapPanel>
+       <ComboBox ItemsSource="{Binding Board.Profiles}" SelectedIndex="{Binding Board.Profile}" Width="130" Margin="0,0,6,6"/>
+       <ComboBox ItemsSource="{Binding Board.Shapes}" SelectedIndex="{Binding Board.Shape}" Width="90" Margin="0,0,10,6"/>
+       <Button IsEnabled="{Binding Idle}" Style="{StaticResource Tool}" Content="Capturar tecla" Command="{Binding CaptureCommand}" CommandParameter="Keyboard"/>
+       <Button IsEnabled="{Binding Idle}" Style="{StaticResource Tool}" Content="Capturar botón" Command="{Binding CaptureCommand}" CommandParameter="Mouse"/>
+       <TextBlock Text="{Binding Board.Layout.Name}" Style="{StaticResource MutedText}"/>
+      </WrapPanel>
+      <DockPanel Margin="0,10">
+       <c:MouseMapControl DockPanel.Dock="Right" Width="130" DataContext="{Binding Board}" Margin="10,0,0,0"/>
+       <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+        <c:KeyboardMapControl DataContext="{Binding Board}" Width="{Binding ActualWidth,RelativeSource={RelativeSource AncestorType=ScrollViewer}}"/>
+       </ScrollViewer>
+      </DockPanel>
+      <Expander Header="Multimedia y entradas adicionales">
+       <StackPanel>
+        <ItemsControl ItemsSource="{Binding Board.Media}" ItemTemplate="{StaticResource Catalog}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
+        <ItemsControl ItemsSource="{Binding Board.Extras}" ItemTemplate="{StaticResource Catalog}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
+       </StackPanel>
+      </Expander>
+      <DockPanel Margin="0,10">
+       <Button DockPanel.Dock="Right" Content="Usar selección" Style="{StaticResource Primary}" Command="{Binding Editor.UseInputCommand}" CommandParameter="{Binding Board}"/>
+       <TextBlock TextWrapping="Wrap" Text="{Binding Board.Details}"/>
+      </DockPanel>
+     </StackPanel>
+    </Expander>
+   </Border>
+   <Border Style="{StaticResource Card}" Margin="0,14,0,0" Padding="16">
+    <StackPanel>
+     <WrapPanel DataContext="{Binding Editor}">
+      <StackPanel Margin="0,0,8,0"><TextBlock Text="Ejecución" Style="{StaticResource Caption}"/><ComboBox Width="144" ItemsSource="{Binding Repeats}" SelectedIndex="{Binding Repeat}"/></StackPanel>
+      <StackPanel Margin="0,0,8,0" Visibility="{Binding Repeat,Converter={StaticResource Page},ConverterParameter=1}"><TextBlock Text="Ciclos" Style="{StaticResource Caption}"/><TextBox Width="68" Text="{Binding Cycles,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+      <WrapPanel>
+       <WrapPanel.Style><Style TargetType="WrapPanel"><Style.Triggers><DataTrigger Binding="{Binding Repeat}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></WrapPanel.Style>
+       <StackPanel Margin="0,0,8,0"><TextBlock Text="Entre ciclos" Style="{StaticResource Caption}"/><ComboBox Width="206" ItemsSource="{Binding Intervals}" SelectedIndex="{Binding Interval}"/></StackPanel>
+       <StackPanel Margin="0,0,8,0"><TextBlock Text="Segundos" Style="{StaticResource Caption}"/><TextBox Width="86" Text="{Binding Spacing,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+      </WrapPanel>
+      <StackPanel><TextBlock Text="Cuenta regresiva (s)" Style="{StaticResource Caption}"/><TextBox Width="142" Text="{Binding Countdown,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+     </WrapPanel>
+     <WrapPanel Margin="0,4,0,0" VerticalAlignment="Bottom">
+      <StackPanel Margin="0,0,10,6">
+       <TextBlock Style="{StaticResource Caption}" Text="Destino"/>
+       <ComboBox Width="172" ItemsSource="{Binding Editor.Destinations}" SelectedIndex="{Binding Editor.DestinationIndex}"/>
+      </StackPanel>
+      <WrapPanel Visibility="{Binding Editor.SpecificWindow,Converter={StaticResource Visible}}">
+       <StackPanel Margin="0,0,8,6">
+        <TextBlock Style="{StaticResource Caption}" Text="Ventana de destino"/>
+        <c:WindowPicker Width="320" DataContext="{Binding WindowPicker}"/>
+       </StackPanel>
+       <StackPanel Margin="0,0,10,6">
+        <TextBlock Style="{StaticResource Caption}" Text="Al perder el foco"/>
+        <ComboBox Width="179" ItemsSource="{Binding Editor.FocusPolicies}" SelectedIndex="{Binding Editor.FocusPolicyIndex}"/>
+       </StackPanel>
+      </WrapPanel>
+      <Grid VerticalAlignment="Bottom" IsEnabled="{Binding Idle}">
+       <Button Content="▷  Ejecutar" Style="{StaticResource Primary}" IsEnabled="{Binding Editor.Valid}" Command="{Binding ReviewExecutionCommand}"/>
+      </Grid>
+     </WrapPanel>
+     <TextBlock Text="{Binding Editor.DestinationHint}" Margin="0,5,0,0" TextWrapping="Wrap" FontSize="13">
+      <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+       <Style.Triggers><DataTrigger Binding="{Binding Editor.SpecificWindow}" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource Warning}"/>
+       </DataTrigger></Style.Triggers>
+      </Style></TextBlock.Style>
+     </TextBlock>
+    </StackPanel>
+   </Border>
+  </StackPanel>
+  <Border Margin="0,12,0,0" Padding="18,14" CornerRadius="12" Background="{DynamicResource Tint}"
+          BorderThickness="1" BorderBrush="{DynamicResource Accent}" IsVisibleChanged="ShowReview"
+          Visibility="{Binding Editor.Locked,Converter={StaticResource Visible}}">
+   <StackPanel>
+    <DockPanel>
+     <TextBlock DockPanel.Dock="Right" Text="{Binding Shortcut,StringFormat=Detener con {0}}" Margin="14,0,0,0" Foreground="{DynamicResource Accent}"/>
+     <TextBlock Text="{Binding RunCard.Macro.Name}" TextWrapping="Wrap" Style="{StaticResource Heading}"/>
+    </DockPanel>
+    <TextBlock Margin="0,6,0,2" Text="{Binding RunCard.Destination}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+    <TextBlock Text="{Binding RunCard.Schedule}" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding RunCard.Warning}" TextWrapping="Wrap" Margin="0,5,0,12"/>
+    <Grid MinHeight="38">
+     <DockPanel Visibility="{Binding Confirming,Converter={StaticResource Visible}}">
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+       <Button Content="Cancelar" Command="{Binding CancelReviewCommand}" Margin="10,0"/>
+       <Button Content="▷  Iniciar" FontWeight="SemiBold" Command="{Binding ExecuteEditorCommand}"
+               Background="{DynamicResource PrimaryFill}" Foreground="{DynamicResource OnPrimary}" Padding="22,7"/>
+      </StackPanel>
+      <TextBlock Text="¿Iniciar el envío de entradas reales?" TextWrapping="Wrap" FontWeight="SemiBold"/>
+     </DockPanel>
+     <TextBlock Visibility="{Binding EditorRunning,Converter={StaticResource Visible}}" FontWeight="SemiBold" Foreground="{DynamicResource Accent}">
+      <Run Text="{Binding ExecutionLabel,Mode=OneWay}"/>   ·   <Run Text="{Binding ExecutionTiming,Mode=OneWay}"/>
+     </TextBlock>
+    </Grid>
+   </StackPanel>
+  </Border>
+ </StackPanel>
+</UserControl>
+

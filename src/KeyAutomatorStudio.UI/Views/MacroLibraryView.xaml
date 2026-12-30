@@ -1,0 +1,59 @@
+﻿<UserControl x:Class="KeyAutomatorStudio.UI.Views.MacroLibraryView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <StackPanel IsEnabled="{Binding CanNavigate}">
+  <DockPanel Margin="0,0,0,18">
+   <Button HorizontalAlignment="Right" DockPanel.Dock="Right" Content="＋   Crear macro" Background="#276BDD" Foreground="White" Command="{Binding CreateMacroCommand}"/>
+   <WrapPanel>
+    <Button Content="Guardar" Command="{Binding SaveCommand}" Margin="0,0,8,4"/>
+    <Button IsEnabled="{Binding Idle}" Content="Importar" Click="Import" Margin="0,0,8,4"/>
+    <Button IsEnabled="{Binding Idle}" Content="Exportar biblioteca" Click="Export" Margin="0,0,8,4"/>
+    <TextBlock Text="Cambios sin guardar" Foreground="{DynamicResource Accent}" Visibility="{Binding Unsaved,Converter={StaticResource Visible}}"/>
+   </WrapPanel>
+  </DockPanel>
+  <WrapPanel Margin="0,0,0,12">
+   <StackPanel Margin="0,0,10,8"><TextBlock Text="Buscar por nombre" Style="{StaticResource MutedText}" Margin="0,0,0,5"/><TextBox Width="206" Text="{Binding Query,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+   <StackPanel Margin="0,0,10,8"><TextBlock Text="Categoría" Style="{StaticResource MutedText}" Margin="0,0,0,5"/><TextBox Width="146" Text="{Binding CategoryFilter,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+   <StackPanel Margin="0,0,10,8"><TextBlock Text="Etiqueta" Style="{StaticResource MutedText}" Margin="0,0,0,5"/><TextBox Width="146" Text="{Binding TagFilter,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+   <StackPanel Margin="0,0,16,8"><TextBlock Text="Ordenar por" Style="{StaticResource MutedText}" Margin="0,0,0,5"/><ComboBox Width="166" ItemsSource="{Binding Sorts}" SelectedIndex="{Binding Sort}"/></StackPanel>
+   <CheckBox Content="Favoritas" IsChecked="{Binding FavoritesOnly}" Margin="0,25,0,8" VerticalAlignment="Center"/>
+  </WrapPanel>
+  <ItemsControl ItemsSource="{Binding Filtered}">
+   <ItemsControl.ItemTemplate>
+    <DataTemplate>
+     <Border Style="{StaticResource Card}" Padding="16" Margin="0,0,0,12">
+      <DockPanel>
+       <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="12,0,0,0">
+        <Button Content="Abrir" Foreground="{DynamicResource Accent}" Command="{Binding DataContext.OpenMacroCommand,RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+        <Button Margin="8,0" ToolTip="Duplicar" Content="&#xE8C8;" FontFamily="{StaticResource Symbols}" Command="{Binding DataContext.DuplicateMacroCommand,RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+        <Button IsEnabled="{Binding DataContext.Idle,RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="Exportar macro" Content="&#xEDE1;" FontFamily="{StaticResource Symbols}" Click="Export" Margin="0,0,8,0"/>
+        <Button IsEnabled="{Binding CanEdit}" ToolTip="Eliminar" Content="&#xE74D;" Foreground="{DynamicResource Bad}" FontFamily="{StaticResource Symbols}" Click="Delete"/>
+       </StackPanel>
+       <Border DockPanel.Dock="Left" Background="{DynamicResource Tint}" Width="44" Height="44" CornerRadius="10" Margin="0,0,14,0">
+        <TextBlock FontFamily="{StaticResource Symbols}" Text="&#xE9D9;" FontSize="21" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center"/>
+       </Border>
+       <StackPanel IsEnabled="{Binding CanEdit}">
+        <DockPanel><CheckBox DockPanel.Dock="Right" Content="★" ToolTip="Favorita" IsChecked="{Binding Favorite}" VerticalAlignment="Center" Foreground="{DynamicResource Accent}"/><TextBox Text="{Binding Name}" FontWeight="SemiBold" FontSize="16" Background="Transparent" BorderBrush="Transparent" ToolTip="Edita el nombre y sal del campo para renombrar"/></DockPanel>
+        <WrapPanel Margin="10,4,0,0">
+         <TextBlock FontSize="12" Style="{StaticResource MutedText}" Text="{Binding Summary}" Margin="0,0,22,0"/>
+         <TextBlock FontSize="12" Foreground="{DynamicResource Accent}" Text="{Binding Preview}" TextTrimming="CharacterEllipsis" MaxWidth="240"/>
+        </WrapPanel>
+        <Expander Header="Detalles" Margin="10,2,0,0">
+         <StackPanel>
+          <TextBlock Text="Descripción"/><TextBox Text="{Binding Description}"/>
+          <TextBlock Text="Categoría"/><TextBox Text="{Binding Category}"/>
+          <TextBlock Text="Etiquetas separadas por comas"/><TextBox Text="{Binding Tags}"/>
+          <TextBlock Text="{Binding Created,StringFormat='Creada el {0:g}'}"/>
+          <TextBlock Text="{Binding Modified,StringFormat='Modificada el {0:g}'}"/>
+         </StackPanel>
+        </Expander>
+        <WrapPanel>
+        </WrapPanel>
+       </StackPanel>
+      </DockPanel>
+     </Border>
+    </DataTemplate>
+   </ItemsControl.ItemTemplate>
+  </ItemsControl>
+ </StackPanel>
+</UserControl>
+

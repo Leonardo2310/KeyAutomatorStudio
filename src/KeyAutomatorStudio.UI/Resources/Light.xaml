@@ -1,0 +1,21 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Base" Color="#F1F4F9"/>
+    <SolidColorBrush x:Key="Rail" Color="#F9FBFF"/>
+    <SolidColorBrush x:Key="Panel" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Field" Color="#EDF2F8"/>
+    <SolidColorBrush x:Key="Line" Color="#D6DEEA"/>
+    <SolidColorBrush x:Key="Ink" Color="#172238"/>
+    <SolidColorBrush x:Key="Muted" Color="#52627B"/>
+    <SolidColorBrush x:Key="Accent" Color="#155FBF"/>
+    <SolidColorBrush x:Key="Tint" Color="#DCEBFF"/>
+    <SolidColorBrush x:Key="Good" Color="#12845F"/>
+    <SolidColorBrush x:Key="Bad" Color="#C02F44"/>
+    <SolidColorBrush x:Key="Well" Color="#E1E6EE"/>
+    <SolidColorBrush x:Key="Cap" Color="#303641"/>
+    <SolidColorBrush x:Key="Rim" Color="#484F5D"/>
+    <SolidColorBrush x:Key="Shadow" Color="#080C12"/>
+    <SolidColorBrush x:Key="Warning" Color="#864D06"/>
+    <SolidColorBrush x:Key="PrimaryFill" Color="#2463CE"/>
+    <SolidColorBrush x:Key="OnPrimary" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="StopFill" Color="#B02E43"/>
+</ResourceDictionary>

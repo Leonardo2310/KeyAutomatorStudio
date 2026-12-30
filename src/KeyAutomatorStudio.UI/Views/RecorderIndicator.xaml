@@ -1,0 +1,20 @@
+﻿<Window x:Class="KeyAutomatorStudio.UI.Views.RecorderIndicator" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" WindowStyle="None" ResizeMode="NoResize" Title="Grabador activo"
+ Topmost="True" ShowActivated="False" ShowInTaskbar="False" SizeToContent="WidthAndHeight"
+ Background="{DynamicResource Panel}" Foreground="{DynamicResource Ink}" FontSize="14">
+ <Border BorderBrush="{DynamicResource Bad}" BorderThickness="2" Padding="12">
+  <StackPanel>
+   <WrapPanel><Ellipse Width="10" Height="10" Fill="{DynamicResource Bad}" Margin="0,0,8,0"/>
+    <TextBlock Text="GRABADOR" FontWeight="Bold"/><TextBlock Text="{Binding Clock}" Margin="16,0"/>
+    <TextBlock Text="{Binding Count,StringFormat={}{0} eventos}"/>
+   </WrapPanel>
+   <TextBlock Text="{Binding Status}" TextWrapping="Wrap" MaxWidth="336" Margin="0,7"/>
+   <StackPanel Orientation="Horizontal">
+    <Button Content="Pausar" Command="{Binding PauseCommand}" IsEnabled="{Binding Recording}"/>
+    <Button Content="Reanudar" Command="{Binding ResumeCommand}" IsEnabled="{Binding Paused}" Margin="6,0"/>
+    <Button Content="Detener" Command="{Binding StopCommand}"/>
+    <Button Content="Cancelar" Command="{Binding CancelCommand}" Margin="6,0,0,0"/>
+   </StackPanel>
+  </StackPanel>
+ </Border>
+</Window>

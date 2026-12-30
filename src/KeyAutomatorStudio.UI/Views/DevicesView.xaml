@@ -1,0 +1,96 @@
+﻿<UserControl x:Class="KeyAutomatorStudio.UI.Views.DevicesView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:c="clr-namespace:KeyAutomatorStudio.UI.Controls" xmlns:conv="clr-namespace:KeyAutomatorStudio.UI.Converters">
+ <UserControl.Resources>
+  <conv:SelectedKey x:Key="SelectedKey"/>
+  <DataTemplate x:Key="ExtraKey">
+   <Button Command="{Binding DataContext.Board.SelectCommand,RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Content="{Binding Name}" ToolTip="{Binding Hint}" Margin="0,0,6,6">
+    <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+     <Style.Triggers><DataTrigger Value="True">
+      <DataTrigger.Binding><MultiBinding Converter="{StaticResource SelectedKey}">
+       <Binding/><Binding Path="DataContext.Board.Selected" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+      </MultiBinding></DataTrigger.Binding>
+      <Setter Property="Background" Value="#276BDD"/><Setter Property="Foreground" Value="White"/>
+     </DataTrigger></Style.Triggers>
+    </Style></Button.Style>
+   </Button>
+  </DataTemplate>
+  <ItemsPanelTemplate x:Key="Wrap"><WrapPanel/></ItemsPanelTemplate>
+ </UserControl.Resources>
+ <StackPanel>
+  <WrapPanel IsEnabled="{Binding CanNavigate}" Margin="0,0,0,8">
+   <StackPanel Margin="0,0,10,10">
+    <TextBlock Text="Formato físico" Style="{StaticResource MutedText}" Margin="0,0,0,6" FontSize="12"/>
+    <ComboBox Width="138" ItemsSource="{Binding Board.Profiles}" SelectedIndex="{Binding Board.Profile}"/>
+   </StackPanel>
+   <StackPanel Margin="0,0,18,10">
+    <TextBlock Text="Geometría" Style="{StaticResource MutedText}" Margin="0,0,0,6" FontSize="12"/>
+    <ComboBox Width="91" ItemsSource="{Binding Board.Shapes}" SelectedIndex="{Binding Board.Shape}"/>
+   </StackPanel>
+   <StackPanel Margin="0,0,18,10">
+    <TextBlock Text="Distribución lógica" Style="{StaticResource MutedText}" Margin="0,0,0,6" FontSize="12"/>
+    <ComboBox Width="310" ItemsSource="{Binding Board.Layouts}" DisplayMemberPath="Name" SelectedItem="{Binding Board.Layout}" ToolTip="{Binding Board.Layout.Name}">
+     <ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+      <Style.Triggers><DataTrigger Binding="{Binding Board.Automatic}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers>
+     </Style></ComboBox.Style>
+    </ComboBox>
+   </StackPanel>
+   <CheckBox VerticalAlignment="Bottom" Margin="0,0,0,19" IsChecked="{Binding Board.Automatic}" Content="Sincronizar con Windows"/>
+  </WrapPanel>
+  <Grid x:Name="Maps" SizeChanged="ArrangeMaps">
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Border Style="{StaticResource Card}">
+    <DockPanel>
+     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+      <TextBlock Text="&#xE765;" FontFamily="{StaticResource Symbols}" Foreground="{DynamicResource Accent}" Margin="0,0,10,0" FontSize="20"/>
+      <TextBlock Text="Teclado" Style="{StaticResource Heading}" Margin="0,0,20,0"/>
+      <CheckBox FontSize="12" Content="Multimedia" IsChecked="{Binding Board.ShowMedia}" VerticalAlignment="Center" Margin="0,0,18,0"/>
+      <Button Command="{Binding CaptureCommand}" CommandParameter="Keyboard" IsEnabled="{Binding Idle}" Background="#276BDD" Foreground="White" BorderBrush="#4385F3">
+       <StackPanel Orientation="Horizontal"><TextBlock FontFamily="{StaticResource Symbols}" Text="&#xE81E;" Margin="0,0,8,0"/><TextBlock Text="Capturar tecla"/></StackPanel>
+      </Button>
+     </WrapPanel>
+     <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Board.Media}" ItemTemplate="{StaticResource ExtraKey}" ItemsPanel="{StaticResource Wrap}" Visibility="{Binding Board.ShowMedia,Converter={StaticResource Visible}}"/>
+     <Expander DockPanel.Dock="Bottom" Margin="0,10,0,-6" Header="F13 – F24 y entradas adicionales" IsExpanded="{Binding Board.Expanded}">
+      <ItemsControl ItemsSource="{Binding Board.Extras}" ItemTemplate="{StaticResource ExtraKey}" ItemsPanel="{StaticResource Wrap}"/>
+     </Expander>
+     <Border Background="{DynamicResource Well}" Padding="16,18" CornerRadius="12" VerticalAlignment="Center">
+      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+       <c:KeyboardMapControl x:Name="Keyboard" SizeChanged="ArrangeMaps" DataContext="{Binding Board}" Width="{Binding ActualWidth,RelativeSource={RelativeSource AncestorType=ScrollViewer}}"/>
+      </ScrollViewer>
+     </Border>
+    </DockPanel>
+   </Border>
+   <Border x:Name="MouseCard" Style="{StaticResource Card}" Grid.Column="1" Margin="16,0,0,0" Width="223">
+    <DockPanel>
+     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="34">
+      <TextBlock Text="&#xE962;" FontFamily="{StaticResource Symbols}" Foreground="{DynamicResource Accent}" FontSize="20" Margin="0,0,9,0"/>
+      <TextBlock Text="Mouse" Style="{StaticResource Heading}"/>
+     </StackPanel>
+     <Button DockPanel.Dock="Bottom" Margin="0,10,0,0" Content="Capturar botón" Command="{Binding CaptureCommand}" CommandParameter="Mouse" IsEnabled="{Binding Idle}"/>
+     <c:MouseMapControl DataContext="{Binding Board}" Height="260" Margin="0,8"/>
+    </DockPanel>
+   </Border>
+  </Grid>
+  <Border Style="{StaticResource Card}" Padding="17,13" Margin="0,15,0,0">
+   <DockPanel>
+    <ComboBox DockPanel.Dock="Right" IsEnabled="{Binding Idle}" Margin="14,0,0,0" Width="215" ItemsSource="{Binding Devices}" SelectedItem="{Binding Device}" DisplayMemberPath="Label" ToolTip="Filtrar el origen de la captura"/>
+    <TextBlock FontFamily="{StaticResource Symbols}" Foreground="{DynamicResource Accent}" Text="&#xE946;" FontSize="17" Margin="0,0,12,0"/>
+    <TextBlock Text="{Binding Board.Details}" TextWrapping="Wrap"/>
+   </DockPanel>
+  </Border>
+  <Border Style="{StaticResource Card}" Margin="0,15,0,0" Padding="18,10">
+   <Expander Header="Dispositivos detectados y pantallas">
+    <StackPanel>
+     <TextBlock Text="El filtro solo afecta a la captura. Windows envía la simulación a la aplicación en primer plano." TextWrapping="Wrap" Style="{StaticResource MutedText}"/>
+     <ItemsControl Margin="0,10" ItemsSource="{Binding DeviceInfo}">
+      <ItemsControl.ItemTemplate><DataTemplate><TextBlock Margin="0,4" FontSize="12" TextWrapping="Wrap" Text="{Binding}"/></DataTemplate></ItemsControl.ItemTemplate>
+     </ItemsControl>
+     <c:DesktopMap Height="110" HorizontalAlignment="Left" DataContext="{Binding Monitors}" Margin="0,12"/>
+     <ItemsControl ItemsSource="{Binding DisplayInfo}"/>
+    </StackPanel>
+   </Expander>
+  </Border>
+ </StackPanel>
+</UserControl>
+
